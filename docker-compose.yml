@@ -1,0 +1,50 @@
+services:
+    app:
+        build: .
+        container_name: secunda-app
+        restart: unless-stopped
+        working_dir: /var/www/html
+        volumes:
+            - ./:/var/www/html
+        environment:
+            APP_ENV: local
+            APP_DEBUG: 'true'
+            APP_URL: http://localhost
+            API_KEY: secret-key
+            DB_CONNECTION: mysql
+            DB_HOST: db
+            DB_PORT: 3306
+            DB_DATABASE: secunda
+            DB_USERNAME: secunda
+            DB_PASSWORD: secunda
+        depends_on:
+            - db
+
+    web:
+        image: nginx:alpine
+        container_name: secunda-web
+        restart: unless-stopped
+        ports:
+            - "8000:80"
+        volumes:
+            - ./:/var/www/html
+            - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+        depends_on:
+            - app
+
+    db:
+        image: mysql:8.0
+        container_name: secunda-db
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: secunda
+            MYSQL_USER: secunda
+            MYSQL_PASSWORD: secunda
+        ports:
+            - "3307:3306"
+        volumes:
+            - dbdata:/var/lib/mysql
+
+volumes:
+    dbdata:
